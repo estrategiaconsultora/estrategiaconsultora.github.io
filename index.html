@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F05923">
+<title>Estrategia</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+  html,body{margin:0;height:100%;background:#fff;overflow:hidden}
+  #app{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}
+  #carga{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+    font:600 14px/1.4 Montserrat,system-ui,sans-serif;color:#7C868B;background:#fff;transition:opacity .3s}
+  #carga img{width:96px;height:96px}
+  #carga.fuera{opacity:0;pointer-events:none}
+  #sinred{display:none;text-align:center;padding:0 24px}
+  #sinred button{margin-top:12px;font:700 14px Montserrat,system-ui,sans-serif;color:#fff;background:#F05923;border:0;border-radius:8px;padding:10px 20px}
+</style>
+</head>
+<body>
+<!--
+  Envoltorio de la app de Estrategia para Android (Play Store).
+  Solo muestra la app de Apps Script adentro. Todo lo que se cambie y se publique
+  como "Nueva versión" en la misma implementación de Apps Script aparece acá solo,
+  sin volver a subir nada a Play.
+-->
+<iframe id="app" title="Estrategia"
+  allow="camera; microphone; geolocation; clipboard-read; clipboard-write; fullscreen; web-share"
+  referrerpolicy="no-referrer-when-downgrade"></iframe>
+<div id="carga">
+  <img src="icons/icon-192.png" alt="">
+  <div id="msg">Cargando…</div>
+  <div id="sinred">No hay conexión a internet.<br><button onclick="cargar()">Reintentar</button></div>
+</div>
+<script>
+  // URL de la app (implementación de Apps Script). Es la misma que usan hoy en el navegador.
+  var APP_URL = 'https://script.google.com/macros/s/AKfycbxlAY666T5_ecXxuyU9wUxSDR8MHNwEmfUjiLP50UtzVu4f0GVGP6tEr96OsMEliYHMMg/exec';
+  var f = document.getElementById('app'), c = document.getElementById('carga');
+  function cargar() {
+    if (!navigator.onLine) { document.getElementById('msg').style.display = 'none'; document.getElementById('sinred').style.display = 'block'; c.classList.remove('fuera'); return; }
+    document.getElementById('msg').style.display = ''; document.getElementById('sinred').style.display = 'none';
+    f.src = APP_URL + (APP_URL.indexOf('?') < 0 ? '?' : '&') + 'ts=' + Date.now();
+  }
+  f.addEventListener('load', function () { c.classList.add('fuera'); });
+  window.addEventListener('online', function () { if (!c.classList.contains('fuera')) cargar(); });
+  cargar();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
