@@ -101,7 +101,7 @@
   });
 
   // Cartel al entrar, en celular y en compu (si el navegador no trae aviso propio, muestra los pasos).
-  // Lo ideal es que la App avise {est:'ingreso'} al llegar a la pantalla principal; si no avisa, sale igual a los 25 s.
-  var ESPERA = 25000;
+  // Lo ideal es que la App avise {est:'ingreso'} al llegar a la pantalla principal; si no avisa, sale igual a los 5 s.
+  var ESPERA = 5000;
   setTimeout(mostrar, ESPERA);
 })();
