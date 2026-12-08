@@ -18,14 +18,12 @@
 
   var css = document.createElement('style');
   css.textContent =
-    '#instBtn{position:fixed;left:12px;right:12px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:50;display:none;max-width:440px;margin:0 auto;' +
-    'background:#fff;border-radius:14px;box-shadow:0 8px 28px rgba(42,46,49,.22);border-top:4px solid #F05923;padding:14px 14px 12px;box-sizing:border-box;' +
-    'font:500 13px/1.45 Montserrat,system-ui,sans-serif;color:#2A2E31;animation:instSube .35s ease both}' +
-    '@keyframes instSube{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}' +
-    '#instBtn .f{display:flex;gap:12px;align-items:center}#instBtn img{width:44px;height:44px;border-radius:10px;flex:none}' +
-    '#instBtn b{display:block;font-size:14px}#instBtn .bs{display:flex;gap:8px;margin-top:12px}' +
-    '#instBtn .bs button{flex:1;font:700 13px Montserrat,system-ui,sans-serif;border:0;border-radius:8px;padding:10px}' +
-    '#instBtn .si{color:#fff;background:linear-gradient(100deg,#F05923,#F2802B,#ECA022)}#instBtn .no{color:#7C868B;background:#F3EEE9}' +
+    '#instBtn{position:fixed;left:0;right:0;top:0;height:46px;z-index:50;display:none;align-items:center;gap:10px;padding:0 8px 0 12px;box-sizing:border-box;' +
+    'padding-top:env(safe-area-inset-top);background:#FFFAF3;border-bottom:1px solid #E9E2DB;font:500 13px Montserrat,system-ui,sans-serif;color:#2A2E31}' +
+    '#instBtn img{width:26px;height:26px;flex:none}#instBtn .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#instBtn .t b{font-weight:700}' +
+    '#instBtn .si{flex:none;font:700 12px Montserrat,system-ui,sans-serif;color:#fff;background:#F05923;border:0;border-radius:16px;padding:7px 14px}' +
+    '#instBtn .no{flex:none;font:400 18px/1 system-ui,sans-serif;color:#7C868B;background:none;border:0;padding:6px 8px}' +
+    'body.inst-on #app{top:46px;height:calc(100% - 46px)}' +
     '#instHoja{position:fixed;inset:0;z-index:60;display:none;background:rgba(42,46,49,.45);align-items:flex-end;justify-content:center}' +
     '#instHoja .h{background:#fff;border-radius:16px 16px 0 0;width:100%;max-width:480px;padding:22px 22px calc(22px + env(safe-area-inset-bottom));' +
     'font:500 14px/1.5 Montserrat,system-ui,sans-serif;color:#2A2E31;box-sizing:border-box}' +
@@ -37,10 +35,9 @@
 
   var btn = document.createElement('div');
   btn.id = 'instBtn';
-  btn.setAttribute('role', 'dialog');
-  btn.innerHTML = '<div class="f"><img src="icons/icon-192.png" alt=""><div><b>Descargá la app de Estrategia</b>' +
-    'Abrila desde un ícono en tu ' + (ios || android ? 'celular' : 'compu') + ', a pantalla completa y sin barra de dirección.</div></div>' +
-    '<div class="bs"><button class="no">Ahora no</button><button class="si">Descargar app</button></div>';
+  btn.setAttribute('role', 'region');
+  btn.innerHTML = '<img src="icons/icon-192.png" alt=""><span class="t"><b>Estrategia</b> en tu ' + (ios || android ? 'celular' : 'compu') + '</span>' +
+    '<button class="si">Instalar</button><button class="no" aria-label="Ahora no">✕</button>';
   document.body.appendChild(btn);
 
   var hoja = document.createElement('div');
@@ -71,7 +68,7 @@
     if (android && PLAY_URL) { location.href = PLAY_URL; return; }
     if (aviso) {
       aviso.prompt();
-      aviso.userChoice.then(function (r) { if (r && r.outcome === 'accepted') btn.style.display = 'none'; aviso = null; });
+      aviso.userChoice.then(function (r) { if (r && r.outcome === 'accepted') ocultar(); aviso = null; });
       return;
     }
     document.getElementById('instPasos').innerHTML = '<li>' + pasos().join('</li><li>') + '</li>';
@@ -81,18 +78,20 @@
   function mostrar() {
     var t = +localStorage.getItem(CERRADO) || 0;
     if (Date.now() - t < 3 * 864e5) return; // con "Ahora no" vuelve a aparecer en 3 días
-    if (btn.style.display === 'block') return;
-    btn.style.display = 'block';
+    if (btn.style.display === 'flex') return;
+    btn.style.display = 'flex'; document.body.classList.add('inst-on');
   }
+
+  function ocultar() { btn.style.display = 'none'; document.body.classList.remove('inst-on'); }
 
   btn.addEventListener('click', function (e) {
     var c = e.target.className;
-    if (c === 'no') { btn.style.display = 'none'; try { localStorage.setItem(CERRADO, Date.now()); } catch (x) {} return; }
-    if (c === 'si') { btn.style.display = 'none'; instalar(); }
+    if (c === 'no') { ocultar(); try { localStorage.setItem(CERRADO, Date.now()); } catch (x) {} return; }
+    if (c === 'si') { ocultar(); instalar(); }
   });
 
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); aviso = e; });
-  window.addEventListener('appinstalled', function () { btn.style.display = 'none'; hoja.style.display = 'none'; });
+  window.addEventListener('appinstalled', function () { ocultar(); hoja.style.display = 'none'; });
   window.addEventListener('message', function (e) {
     try { if (!/\.googleusercontent\.com$/.test(new URL(e.origin).hostname)) return; } catch (x) { return; }
     var d = e.data || {};
@@ -101,7 +100,5 @@
   });
 
   // Cartel al entrar, en celular y en compu (si el navegador no trae aviso propio, muestra los pasos).
-  // Lo ideal es que la App avise {est:'ingreso'} al llegar a la pantalla principal; si no avisa, sale igual a los 5 s.
-  var ESPERA = 5000;
-  setTimeout(mostrar, ESPERA);
+  // Solo después de entrar: la App avisa {est:'ingreso'} al mostrar la pantalla principal (nunca en la pantalla de ingreso).
 })();
