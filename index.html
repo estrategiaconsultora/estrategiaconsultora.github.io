@@ -51,6 +51,7 @@
   (function () {
     var q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.replace(/^#/, ''));
     if (q.get('gprueba')) EXTRA += '&gprueba=1';
+    if (q.get('ir')) EXTRA += '&ir=' + encodeURIComponent(q.get('ir')); // aviso tocado: abrir en esa pantalla
     if (h.get('id_token')) EXTRA += '&gprueba=1&gid=' + encodeURIComponent(h.get('id_token'));
     if (location.search || location.hash) history.replaceState(null, '', location.pathname);
   })();
@@ -70,5 +71,6 @@
   cargar();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
+<script src="push.js"></script>
 </body>
 </html>
