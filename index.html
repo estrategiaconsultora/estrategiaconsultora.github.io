@@ -45,10 +45,25 @@
   var APP_URL = 'https://script.google.com/macros/s/AKfycbxlAY666T5_ecXxuyU9wUxSDR8MHNwEmfUjiLP50UtzVu4f0GVGP6tEr96OsMEliYHMMg/exec';
   var T0 = Date.now(); // el logo se muestra al menos 1,2 s; después la app sigue desde el mismo lugar
   var f = document.getElementById('app'), c = document.getElementById('carga');
+  // Ingreso con Google (prueba): Google vuelve acá con #id_token=...; se lo pasamos a la App (una sola vez) y se limpia la URL.
+  // ?gprueba=1 muestra el botón "Entrar con Google" en la App.
+  var EXTRA = '';
+  (function () {
+    var q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.replace(/^#/, ''));
+    if (q.get('gprueba')) EXTRA += '&gprueba=1';
+    if (h.get('id_token')) EXTRA += '&gprueba=1&gid=' + encodeURIComponent(h.get('id_token'));
+    if (location.search || location.hash) history.replaceState(null, '', location.pathname);
+  })();
+  // La App (adentro del iframe) pide ir a Google: la página de afuera hace la navegación.
+  window.addEventListener('message', function (e) {
+    var d = e.data || {};
+    try { if (!/\.googleusercontent\.com$/.test(new URL(e.origin).hostname)) return; } catch (x) { return; }
+    if (d.estrategia === 'google' && /^https:\/\/accounts\.google\.com\//.test(d.url)) location.href = d.url;
+  });
   function cargar() {
     if (!navigator.onLine) { document.getElementById('msg').style.display = 'none'; document.getElementById('sinred').style.display = 'block'; c.classList.remove('fuera'); return; }
     document.getElementById('sinred').style.display = 'none';
-    f.src = APP_URL + (APP_URL.indexOf('?') < 0 ? '?' : '&') + 'ts=' + Date.now();
+    f.src = APP_URL + (APP_URL.indexOf('?') < 0 ? '?' : '&') + 'ts=' + Date.now() + EXTRA; EXTRA = '';
   }
   f.addEventListener('load', function () { setTimeout(function () { c.classList.add('fuera'); }, Math.max(0, 1200 - (Date.now() - T0))); });
   window.addEventListener('online', function () { if (!c.classList.contains('fuera')) cargar(); });
