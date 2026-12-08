@@ -91,7 +91,7 @@
     if (c === 'si') { btn.style.display = 'none'; instalar(); }
   });
 
-  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); aviso = e; setTimeout(mostrar, 4000); });
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); aviso = e; if (!ios && !android) setTimeout(mostrar, ESPERA); });
   window.addEventListener('appinstalled', function () { btn.style.display = 'none'; hoja.style.display = 'none'; });
   window.addEventListener('message', function (e) {
     try { if (!/\.googleusercontent\.com$/.test(new URL(e.origin).hostname)) return; } catch (x) { return; }
@@ -101,5 +101,7 @@
   });
 
   // Cartel al entrar: en celulares siempre (iPhone no tiene aviso automático); en la compu, solo si el navegador permite instalar.
-  if (ios || android) setTimeout(mostrar, 4000);
+  // Lo ideal es que la App avise {est:'ingreso'} al llegar a la pantalla principal; si no avisa, sale igual a los 25 s.
+  var ESPERA = 25000;
+  if (ios || android) setTimeout(mostrar, ESPERA);
 })();
