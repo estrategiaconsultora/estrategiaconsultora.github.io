@@ -1,4 +1,4 @@
-// Botón "Descargar app" del envoltorio de Estrategia.
+// Cartel "Descargá la app" del envoltorio de Estrategia.
 // - Android / compu (Chrome, Edge): usa el aviso de instalación del navegador.
 // - iPhone / iPad: Safari no tiene ese aviso, así que muestra los pasos (Compartir → Agregar a inicio).
 // - Si la app ya está instalada (o abierta desde Play Store) no se muestra nada.
@@ -18,10 +18,14 @@
 
   var css = document.createElement('style');
   css.textContent =
-    '#instBtn{position:fixed;right:14px;bottom:calc(140px + env(safe-area-inset-bottom));z-index:50;display:none;align-items:center;gap:8px;' +
-    'font:700 13px Montserrat,system-ui,sans-serif;color:#fff;background:linear-gradient(100deg,#F05923,#F2802B,#ECA022);border:0;border-radius:24px;' +
-    'padding:10px 14px 10px 16px;box-shadow:0 4px 14px rgba(240,89,35,.35)}' +
-    '#instBtn .x{display:inline-block;margin-left:4px;padding:0 2px 0 8px;border-left:1px solid rgba(255,255,255,.5);font-weight:500;opacity:.9}' +
+    '#instBtn{position:fixed;left:12px;right:12px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:50;display:none;max-width:440px;margin:0 auto;' +
+    'background:#fff;border-radius:14px;box-shadow:0 8px 28px rgba(42,46,49,.22);border-top:4px solid #F05923;padding:14px 14px 12px;box-sizing:border-box;' +
+    'font:500 13px/1.45 Montserrat,system-ui,sans-serif;color:#2A2E31;animation:instSube .35s ease both}' +
+    '@keyframes instSube{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}' +
+    '#instBtn .f{display:flex;gap:12px;align-items:center}#instBtn img{width:44px;height:44px;border-radius:10px;flex:none}' +
+    '#instBtn b{display:block;font-size:14px}#instBtn .bs{display:flex;gap:8px;margin-top:12px}' +
+    '#instBtn .bs button{flex:1;font:700 13px Montserrat,system-ui,sans-serif;border:0;border-radius:8px;padding:10px}' +
+    '#instBtn .si{color:#fff;background:linear-gradient(100deg,#F05923,#F2802B,#ECA022)}#instBtn .no{color:#7C868B;background:#F3EEE9}' +
     '#instHoja{position:fixed;inset:0;z-index:60;display:none;background:rgba(42,46,49,.45);align-items:flex-end;justify-content:center}' +
     '#instHoja .h{background:#fff;border-radius:16px 16px 0 0;width:100%;max-width:480px;padding:22px 22px calc(22px + env(safe-area-inset-bottom));' +
     'font:500 14px/1.5 Montserrat,system-ui,sans-serif;color:#2A2E31;box-sizing:border-box}' +
@@ -31,9 +35,12 @@
     '#instHoja button{width:100%;font:700 14px Montserrat,system-ui,sans-serif;color:#fff;background:#F05923;border:0;border-radius:8px;padding:11px}';
   document.head.appendChild(css);
 
-  var btn = document.createElement('button');
+  var btn = document.createElement('div');
   btn.id = 'instBtn';
-  btn.innerHTML = '⬇ Descargar app<span class="x" aria-label="Ocultar">✕</span>';
+  btn.setAttribute('role', 'dialog');
+  btn.innerHTML = '<div class="f"><img src="icons/icon-192.png" alt=""><div><b>Descargá la app de Estrategia</b>' +
+    'Abrila desde un ícono en tu ' + (ios || android ? 'celular' : 'compu') + ', a pantalla completa y sin barra de dirección.</div></div>' +
+    '<div class="bs"><button class="no">Ahora no</button><button class="si">Descargar app</button></div>';
   document.body.appendChild(btn);
 
   var hoja = document.createElement('div');
@@ -73,22 +80,26 @@
 
   function mostrar() {
     var t = +localStorage.getItem(CERRADO) || 0;
-    if (Date.now() - t < 7 * 864e5) return; // si lo cerraron, vuelve a aparecer en 7 días
-    btn.style.display = 'inline-flex';
+    if (Date.now() - t < 3 * 864e5) return; // con "Ahora no" vuelve a aparecer en 3 días
+    if (btn.style.display === 'block') return;
+    btn.style.display = 'block';
   }
 
   btn.addEventListener('click', function (e) {
-    if (e.target.className === 'x') { btn.style.display = 'none'; try { localStorage.setItem(CERRADO, Date.now()); } catch (x) {} return; }
-    instalar();
+    var c = e.target.className;
+    if (c === 'no') { btn.style.display = 'none'; try { localStorage.setItem(CERRADO, Date.now()); } catch (x) {} return; }
+    if (c === 'si') { btn.style.display = 'none'; instalar(); }
   });
 
-  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); aviso = e; mostrar(); });
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); aviso = e; setTimeout(mostrar, 4000); });
   window.addEventListener('appinstalled', function () { btn.style.display = 'none'; hoja.style.display = 'none'; });
   window.addEventListener('message', function (e) {
     try { if (!/\.googleusercontent\.com$/.test(new URL(e.origin).hostname)) return; } catch (x) { return; }
-    if ((e.data || {}).est === 'instalar') instalar();
+    var d = e.data || {};
+    if (d.est === 'instalar') instalar();
+    if (d.est === 'ingreso') setTimeout(mostrar, 800); // la App avisa que el usuario entró
   });
 
-  // En celulares se muestra siempre (iPhone no tiene aviso automático); en la compu, solo si el navegador permite instalar.
-  if (ios || android) setTimeout(mostrar, 2500);
+  // Cartel al entrar: en celulares siempre (iPhone no tiene aviso automático); en la compu, solo si el navegador permite instalar.
+  if (ios || android) setTimeout(mostrar, 4000);
 })();
