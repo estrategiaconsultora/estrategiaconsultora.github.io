@@ -47,19 +47,49 @@
   var f = document.getElementById('app'), c = document.getElementById('carga');
   // Ingreso con Google (prueba): Google vuelve acá con #id_token=...; se lo pasamos a la App (una sola vez) y se limpia la URL.
   // ?gprueba=1 muestra el botón "Entrar con Google" en la App.
-  var EXTRA = '';
+  var EXTRA = '', TOK = null;
   (function () {
     var q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.replace(/^#/, ''));
     if (q.get('gprueba')) EXTRA += '&gprueba=1';
     if (q.get('ir')) EXTRA += '&ir=' + encodeURIComponent(q.get('ir')); // aviso tocado: abrir en esa pantalla
-    if (h.get('id_token')) EXTRA += '&gprueba=1&gid=' + encodeURIComponent(h.get('id_token'));
+    TOK = h.get('id_token');
     if (location.search || location.hash) history.replaceState(null, '', location.pathname);
   })();
+  // El viaje a Google va en una ventana aparte: así el selector de cuentas no queda en el historial
+  // (antes, al salir y tocar "atrás", volvía a aparecer). Esa ventana le pasa el token a esta y se cierra.
+  var canal = ('BroadcastChannel' in window) ? new BroadcastChannel('estGoogle') : null;
+  var ESPERA = false, ULTIMO = '';
+  function usarToken(t) { EXTRA += '&gprueba=1&gid=' + encodeURIComponent(t); }
+  if (TOK && window.name === 'estGoogle') {
+    ESPERA = true;
+    var T = TOK, listo = false;
+    var ok = function () { if (listo) return; listo = true; try { window.close(); } catch (x) {} };
+    if (canal) canal.onmessage = function (e) { if (e.data && e.data.ack === T.slice(-16)) ok(); };
+    window.addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.ack === T.slice(-16)) ok(); });
+    try { if (window.opener) window.opener.postMessage({ estGoogle: T }, location.origin); } catch (x) {}
+    if (canal) canal.postMessage({ tok: T });
+    setTimeout(function () { if (!listo) { window.name = ''; usarToken(T); cargar(); } }, 1500);
+  } else if (TOK) usarToken(TOK);
+  TOK = null;
+  function recibirToken(t, src) {
+    if (!t || t === ULTIMO) return; ULTIMO = t;
+    var ack = { ack: t.slice(-16) };
+    if (canal) canal.postMessage(ack);
+    try { if (src) src.postMessage(ack, location.origin); } catch (x) {}
+    usarToken(t); c.classList.remove('fuera'); T0 = Date.now(); cargar();
+  }
+  if (canal && !ESPERA) canal.onmessage = function (e) { if (e.data && e.data.tok) recibirToken(e.data.tok); };
+  function irAGoogle(url) {
+    var w = null;
+    try { w = window.open(url, 'estGoogle'); } catch (x) {}
+    if (!w) location.replace(url);
+  }
   // La App (adentro del iframe) pide ir a Google: la página de afuera hace la navegación.
   window.addEventListener('message', function (e) {
     var d = e.data || {};
+    if (e.origin === location.origin && d.estGoogle) { if (!ESPERA) recibirToken(d.estGoogle, e.source); return; }
     try { if (!/\.googleusercontent\.com$/.test(new URL(e.origin).hostname)) return; } catch (x) { return; }
-    if (d.estrategia === 'google' && /^https:\/\/accounts\.google\.com\//.test(d.url)) location.href = d.url;
+    if (d.estrategia === 'google' && /^https:\/\/accounts\.google\.com\//.test(d.url)) irAGoogle(d.url);
   });
   function cargar() {
     if (!navigator.onLine) { document.getElementById('msg').style.display = 'none'; document.getElementById('sinred').style.display = 'block'; c.classList.remove('fuera'); return; }
@@ -68,7 +98,7 @@
   }
   f.addEventListener('load', function () { setTimeout(function () { c.classList.add('fuera'); }, Math.max(0, 1200 - (Date.now() - T0))); });
   window.addEventListener('online', function () { if (!c.classList.contains('fuera')) cargar(); });
-  cargar();
+  if (!ESPERA) cargar();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
 <script src="push.js"></script>
