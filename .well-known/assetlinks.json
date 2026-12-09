@@ -1,8 +1,8 @@
 [{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "com.estrategiaconsultora.app",
-    "sha256_cert_fingerprints": ["REEMPLAZAR_CON_HUELLA_SHA256_DE_PLAY_CONSOLE"]
-  }
-}]
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.estrategiaconsultora.twa",
+        "sha256_cert_fingerprints": ["2E:F3:86:1B:C2:20:53:9D:C4:A6:B8:49:74:91:0E:8A:15:D9:C3:88:DF:23:D5:28:C6:C4:EA:92:E1:E6:0E:95"]
+      }
+    }]
