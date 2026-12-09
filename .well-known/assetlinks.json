@@ -1,8 +1,11 @@
 [{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "io.github.estrategiaconsultora.twa",
-        "sha256_cert_fingerprints": ["2E:F3:86:1B:C2:20:53:9D:C4:A6:B8:49:74:91:0E:8A:15:D9:C3:88:DF:23:D5:28:C6:C4:EA:92:E1:E6:0E:95"]
-      }
-    }]
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "io.github.estrategiaconsultora.twa",
+    "sha256_cert_fingerprints": [
+      "76:B0:51:25:A5:96:91:35:78:70:99:1A:B9:AB:79:A7:76:E4:E2:20:BA:87:05:65:98:32:82:13:AB:45:DE:66",
+      "2E:F3:86:1B:C2:20:53:9D:C4:A6:B8:49:74:91:0E:8A:15:D9:C3:88:DF:23:D5:28:C6:C4:EA:92:E1:E6:0E:95"
+    ]
+  }
+}]
