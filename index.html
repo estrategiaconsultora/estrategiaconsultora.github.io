@@ -52,6 +52,7 @@
   (function () {
     var q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.replace(/^#/, ''));
     if (q.get('gprueba')) EXTRA += '&gprueba=1';
+    if (q.get('apk')) window.EST_APK = q.get('apk'); // versión del paquete de Play (lo usa actualizar.js)
     if (q.get('ir')) EXTRA += '&ir=' + encodeURIComponent(q.get('ir')); // aviso tocado: abrir en esa pantalla
     TOK = h.get('id_token');
     if (location.search || location.hash) history.replaceState(null, '', location.pathname);
@@ -120,5 +121,6 @@
 <script src="instalar.js?v=4"></script>
 <script src="grabar.js?v=3"></script>
 <script src="visor.js?v=1"></script>
+<script src="actualizar.js?v=1"></script>
 </body>
 </html>
