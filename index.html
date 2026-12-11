@@ -48,13 +48,13 @@
   var f = document.getElementById('app'), c = document.getElementById('carga');
   // Ingreso con Google (prueba): Google vuelve acá con #id_token=...; se lo pasamos a la App (una sola vez) y se limpia la URL.
   // ?gprueba=1 muestra el botón "Entrar con Google" en la App.
-  var EXTRA = '', TOK = null;
+  var EXTRA = '', TOK = null, VENTANA = false;
   (function () {
     var q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.replace(/^#/, ''));
     if (q.get('gprueba')) EXTRA += '&gprueba=1';
     if (q.get('apk')) window.EST_APK = q.get('apk'); // versión del paquete de Play (lo usa actualizar.js)
     if (q.get('ir')) EXTRA += '&ir=' + encodeURIComponent(q.get('ir')); // aviso tocado: abrir en esa pantalla
-    TOK = h.get('id_token');
+    TOK = h.get('id_token'); VENTANA = h.get('state') === 'estVentana';
     if (location.search || location.hash) history.replaceState(null, '', location.pathname);
   })();
   // El viaje a Google va en una ventana aparte: así el selector de cuentas no queda en el historial
@@ -62,7 +62,8 @@
   var canal = ('BroadcastChannel' in window) ? new BroadcastChannel('estGoogle') : null;
   var ESPERA = false, ULTIMO = '';
   function usarToken(t) { EXTRA += '&gprueba=1&gid=' + encodeURIComponent(t); }
-  if (TOK && window.name === 'estGoogle') {
+  // Safari (iPhone) borra window.name al pasar por Google: por eso la ventana se reconoce por el state que vuelve en la URL.
+  if (TOK && (VENTANA || window.name === 'estGoogle')) {
     ESPERA = true;
     var T = TOK, listo = false;
     var ok = function () { if (listo) return; listo = true; try { window.close(); } catch (x) {} };
@@ -81,10 +82,14 @@
     usarToken(t); volver(); T0 = Date.now(); cargar();
   }
   if (canal && !ESPERA) canal.onmessage = function (e) { if (e.data && e.data.tok) recibirToken(e.data.tok); };
+  function conState(url, v) { return url.replace(/([?&])state=[^&]*&?/, '$1').replace(/[?&]$/, '') + '&state=' + v; }
   function irAGoogle(url) {
+    // iPhone con el ícono en la pantalla de inicio: una ventana aparte se abre en otro Safari que no le puede devolver
+    // el ingreso a la app, así que va en la misma (ahí no hay botón "atrás", no vuelve el selector de cuentas).
+    var iosInicio = window.navigator.standalone === true;
     var w = null;
-    try { w = window.open(url, 'estGoogle'); } catch (x) {}
-    if (!w) location.replace(url);
+    if (!iosInicio) { try { w = window.open(conState(url, 'estVentana'), 'estGoogle'); } catch (x) {} }
+    if (!w) location.replace(conState(url, 'estMisma'));
   }
   // La App (adentro del iframe) pide ir a Google: la página de afuera hace la navegación.
   window.addEventListener('message', function (e) {
