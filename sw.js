@@ -1,7 +1,7 @@
 // Service worker mínimo: guarda solo el envoltorio (esta página e íconos).
 // La app en sí (Apps Script) se carga siempre en vivo desde internet, así los cambios se ven al instante.
-var CACHE = 'estrategia-envoltorio-v17';
-var ARCHIVOS = ['./', 'index.html', 'push.js', 'instalar.js?v=4', 'grabar.js?v=3', 'visor.js?v=1', 'actualizar.js?v=2', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
+var CACHE = 'estrategia-envoltorio-v18';
+var ARCHIVOS = ['./', 'index.html', 'push.js', 'instalar.js?v=4', 'grabar.js?v=3', 'visor.js?v=1', 'actualizar.js?v=3', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ARCHIVOS); })); self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); })); })); self.clients.claim(); });
 self.addEventListener('fetch', function (e) {

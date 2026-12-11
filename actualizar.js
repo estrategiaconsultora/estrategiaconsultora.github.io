@@ -30,12 +30,15 @@
     '<button class="si">Actualizar</button><button class="no" aria-label="Ahora no">✕</button>';
   document.body.appendChild(b);
   function mostrar() {
+    try { if (sessionStorage.getItem('est-act-yendo')) return; } catch (x) {}
     var c = parseInt(ls(CERRADO) || '0', 10);
     if (c && Date.now() - c < 864e5) return;
     b.style.display = 'flex'; document.body.classList.add('act-on');
   }
   function ocultar() { b.style.display = 'none'; document.body.classList.remove('act-on'); }
-  b.querySelector('.si').onclick = function () { location.href = PLAY; };
+  // Al tocar Actualizar la franja se va y no vuelve en esta sesión: después de actualizar en Play,
+  // al volver a la app no tiene que seguir apareciendo. Si no actualizó, vuelve a salir la próxima vez que abra la app.
+  b.querySelector('.si').onclick = function () { try { sessionStorage.setItem('est-act-yendo', '1'); } catch (x) {} ocultar(); location.href = PLAY; };
   b.querySelector('.no').onclick = function () { ls(CERRADO, String(Date.now())); ocultar(); };
   // Solo después de entrar (nunca en la pantalla de ingreso): la App avisa {est:'ingreso'}.
   window.addEventListener('message', function (e) {
