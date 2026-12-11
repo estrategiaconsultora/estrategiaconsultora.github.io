@@ -29,7 +29,7 @@
       m.onMessage(function (p) {
         var n = (p && p.notification) || {}, d = (p && p.data) || {};
         navigator.serviceWorker.ready.then(function (reg) {
-          reg.showNotification(n.title || 'Estrategia', { body: n.body || '', icon: 'icons/icon-192.png', badge: 'icons/favicon.png', tag: d.tag || undefined, data: { link: (p.fcmOptions && p.fcmOptions.link) || d.link || './' } });
+          reg.showNotification(n.title || 'Estrategia', { body: n.body || '', icon: 'icons/icon-192.png', badge: 'icons/badge.png', tag: d.tag || undefined, data: { link: (p.fcmOptions && p.fcmOptions.link) || d.link || './' } });
         });
         avisarApp({ est: 'push-llego', data: d });
       });
@@ -64,7 +64,7 @@
     app = e.source; origenApp = e.origin;
     if (d.est === 'push-pedir' || d.est === 'push-activar') responder(d.est === 'push-activar').then(avisarApp);
     if (d.est === 'push-probar' && soporta && Notification.permission === 'granted') navigator.serviceWorker.ready.then(function (reg) {
-      reg.showNotification('Estrategia', { body: 'Así te van a llegar los avisos.', icon: 'icons/icon-192.png', badge: 'icons/favicon.png' });
+      reg.showNotification('Estrategia', { body: 'Así te van a llegar los avisos.', icon: 'icons/icon-192.png', badge: 'icons/badge.png' });
     });
   });
   // Tocar un aviso con la app ya abierta: el service worker nos dice a qué pantalla ir.
