@@ -4,7 +4,7 @@
 // (mismo estilo que "Instalar") con el botón Actualizar, que abre la ficha de Play. ✕ la oculta por 1 día.
 // Al subir un paquete nuevo a Play: subir APK_ULTIMA y el ?apk= del paquete al mismo número.
 (function () {
-  var APK_ULTIMA = 4;
+  var APK_ULTIMA = 1; // en 1 = franja apagada. Volver a 4 recién cuando la 1.0.3 esté lanzada en Play y se pueda actualizar
   var PLAY = 'https://play.google.com/store/apps/details?id=com.estrategiaconsultora.app';
   var CERRADO = 'est-actualizar-cerrado';
   var ls = function (k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (x) {} };
