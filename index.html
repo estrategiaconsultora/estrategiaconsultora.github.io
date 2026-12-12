@@ -48,6 +48,21 @@
   var f = document.getElementById('app'), c = document.getElementById('carga');
   // Ingreso con Google (prueba): Google vuelve acá con #id_token=...; se lo pasamos a la App (una sola vez) y se limpia la URL.
   // ?gprueba=1 muestra el botón "Entrar con Google" en la App.
+  // Diagnóstico: abrir con ?diag=1 muestra abajo qué pasa adentro de la app (para el problema del iPad). ?diag=0 lo apaga.
+  (function () {
+    var q = location.search, on = false;
+    try { if (/[?&]diag=1/.test(q)) localStorage.setItem('est-diag', '1'); if (/[?&]diag=0/.test(q)) localStorage.removeItem('est-diag'); on = localStorage.getItem('est-diag') === '1'; } catch (x) { on = /[?&]diag=1/.test(q); }
+    if (!on) return;
+    var caja = document.createElement('pre');
+    caja.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;max-height:55%;overflow:auto;margin:0;padding:10px;background:#111;color:#0f0;font:12px/1.35 Menlo,monospace;white-space:pre-wrap;border-radius:8px;opacity:.92';
+    var lineas = [];
+    function poner(t) { lineas.push(t); caja.textContent = lineas.join('\n'); if (!caja.parentNode) document.body.appendChild(caja); }
+    function afuera(c) { var f = document.getElementById('app'), r = f.getBoundingClientRect(), k = document.getElementById('carga'); return '[afuera ' + c + '] ' + innerWidth + 'x' + innerHeight + ' iframe ' + Math.round(r.width) + 'x' + Math.round(r.height) + ' carga ' + (k.className || 'visible') + ' sw ' + ('serviceWorker' in navigator) + '\n' + navigator.userAgent.slice(0, 140); }
+    window.addEventListener('message', function (e) { var d = e.data || {}; if (d.est === 'diag') poner('[app ' + d.d.cuando + '] ' + e.origin.replace(/^https:\/\//, '').slice(0, 30) + '\n' + JSON.stringify(d.d, null, 1)); else if (d.est) poner('[app mensaje] ' + d.est); }, true);
+    window.addEventListener('error', function (ev) { poner('[afuera error] ' + ev.message); });
+    setTimeout(function () { poner(afuera('3s')); }, 3000);
+    setTimeout(function () { poner(afuera('12s')); }, 12000);
+  })();
   var EXTRA = '', TOK = null, VENTANA = false;
   (function () {
     var q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.replace(/^#/, ''));
