@@ -1,11 +1,13 @@
 // Service worker mínimo: guarda solo el envoltorio (esta página e íconos).
 // La app en sí (Apps Script) se carga siempre en vivo desde internet, así los cambios se ven al instante.
-var CACHE = 'estrategia-envoltorio-v20';
-var ARCHIVOS = ['./', 'index.html', 'push.js', 'instalar.js?v=4', 'grabar.js?v=3', 'visor.js?v=1', 'actualizar.js?v=4', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
+var CACHE = 'estrategia-envoltorio-v21';
+var ARCHIVOS = ['./', 'index.html', 'push.js', 'instalar.js?v=4', 'grabar.js?v=3', 'visor.js?v=2', 'actualizar.js?v=4', 'manifest.webmanifest', 'icons/logo-jiro.png', 'icons/logo-supermax.png', 'icons/isotipo-estrategia.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ARCHIVOS); })); self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); })); })); self.clients.claim(); });
 self.addEventListener('fetch', function (e) {
   if (new URL(e.request.url).origin !== location.origin) return;
+  // Íconos y logos: primero lo guardado, así la animación de las apps de clientes sale al instante.
+  if (/\/icons\//.test(e.request.url)) { e.respondWith(caches.match(e.request).then(function (g) { return g || fetch(e.request); })); return; }
   // Primero la red (para tomar cambios del envoltorio), y si no hay, lo guardado.
   // cache:'no-cache' = siempre pregunta al servidor si hay versión nueva (no usa la copia vieja del navegador).
   e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(function (r) { var cp = r.clone(); caches.open(CACHE).then(function (c) { c.put(e.request, cp); }); return r; }).catch(function () { return caches.match(e.request); }));
