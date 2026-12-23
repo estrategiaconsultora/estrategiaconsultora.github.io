@@ -8,13 +8,13 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon-color.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preload" as="image" href="icons/logo-jiro.png">
 <style>
   html,body{margin:0;height:100%;background:#FFFFFF;overflow:hidden}
   #app{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}
-  #carga{position:fixed;inset:0;font:600 14px/1.4 Montserrat,system-ui,sans-serif;color:#7C868B;background:#FFFFFF;transition:opacity .35s ease}
+  #carga{position:fixed;inset:0;font:600 14px/1.4 Montserrat,system-ui,sans-serif;color:#7C868B;background:#FFFFFF;transition:opacity .25s ease}
   /* Misma pantalla que muestra Android al abrir la app (fondo blanco, logo de 300 px al centro, sin animación):
      así el paso de la pantalla de Android a esta no se nota y la app arranca UNA sola vez. */
   #carga .logo{position:absolute;left:50%;top:50%;width:300px;height:300px;margin:-150px 0 0 -150px}
@@ -124,16 +124,19 @@
   // (antes se iba apenas cargaba el iframe y debajo aparecía la pantalla de carga propia de la App).
   // Con sesión iniciada la App avisa {est:'ingreso'} y en ~1 s termina de sacar su propio logo: ahí se va esta.
   // Si no avisa (pantalla de ingreso, portal de clientes), se va igual a los 5 s de cargar el iframe.
-  var tema = document.querySelector('meta[name="theme-color"]'), tFuera = null, avisada = false;
+  var tema = document.querySelector('meta[name="theme-color"]'), tFuera = null, avisada = false, lista = false;
   function irse(ms) {
     clearTimeout(tFuera);
-    tFuera = setTimeout(function () { c.classList.add('fuera'); tema.content = '#FFFAF3'; document.documentElement.style.background = document.body.style.background = '#FFFAF3'; }, Math.max(ms, 1200 - (Date.now() - T0)));
+    tFuera = setTimeout(function () { c.classList.add('fuera'); tema.content = '#FFFAF3'; document.documentElement.style.background = document.body.style.background = '#FFFAF3'; }, Math.max(ms, (lista ? 500 : 1200) - (Date.now() - T0)));
   }
-  function volver() { clearTimeout(tFuera); avisada = false; c.classList.remove('fuera'); tema.content = '#FFFFFF'; }
+  function volver() { clearTimeout(tFuera); avisada = lista = false; c.classList.remove('fuera'); tema.content = '#FFFFFF'; }
   f.addEventListener('load', function () { if (!c.classList.contains('fuera') && !avisada) irse(5000); });
   window.addEventListener('message', function (e) {
     try { if (!/\.googleusercontent\.com$/.test(new URL(e.origin).hostname)) return; } catch (x) { return; }
-    if ((e.data || {}).est === 'ingreso' && !c.classList.contains('fuera')) { avisada = true; irse(900); }
+    if (c.classList.contains('fuera')) return;
+    // {est:'lista'} (2026-12-23): la App ya sacó su logo y dibujó la pantalla abajo, así que esta se va en el momento.
+    if ((e.data || {}).est === 'lista') { avisada = lista = true; irse(0); return; }
+    if ((e.data || {}).est === 'ingreso' && !lista) { avisada = true; irse(900); }
   });
   window.addEventListener('online', function () { if (!c.classList.contains('fuera')) cargar(); });
   if (!ESPERA) cargar();
