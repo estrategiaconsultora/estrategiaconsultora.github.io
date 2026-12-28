@@ -1,9 +1,9 @@
 // Service worker mínimo: guarda solo el envoltorio (esta página e íconos).
 // La app en sí (Apps Script) se carga siempre en vivo desde internet, así los cambios se ven al instante.
-var CACHE = 'estrategia-envoltorio-v23';
-var ARCHIVOS = ['./', 'index.html', 'push.js', 'instalar.js?v=4', 'grabar.js?v=3', 'visor.js?v=2', 'actualizar.js?v=4', 'manifest.webmanifest', 'icons/logo-jiro.png', 'icons/logo-supermax.png', 'icons/isotipo-estrategia.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+var CACHE = 'estrategia-envoltorio-v24';
+var ARCHIVOS = ['./', 'index.html', 'push.js', 'agenda-aviso.js', 'instalar.js?v=4', 'grabar.js?v=3', 'visor.js?v=2', 'actualizar.js?v=4', 'manifest.webmanifest', 'icons/logo-jiro.png', 'icons/logo-supermax.png', 'icons/isotipo-estrategia.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ARCHIVOS); })); self.skipWaiting(); });
-self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); })); })); self.clients.claim(); });
+self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== CACHE && k !== 'estrategia-logos'; }).map(function (k) { return caches.delete(k); })); })); self.clients.claim(); });
 self.addEventListener('fetch', function (e) {
   if (new URL(e.request.url).origin !== location.origin) return;
   // Íconos y logos: primero lo guardado, así la animación de las apps de clientes sale al instante.
@@ -36,6 +36,9 @@ self.addEventListener('notificationclick', function (e) {
     return clients.openWindow(new URL(link, self.location.href).href);
   }));
 });
+
+// Agenda del día con los logos de los clientes (tiene que ir antes de Firebase).
+try { importScripts('agenda-aviso.js'); } catch (x) {}
 
 // Avisos al celular (Firebase Cloud Messaging). Si no carga, el resto sigue andando igual.
 try {

@@ -59,8 +59,10 @@
   }
   window.addEventListener('message', function (e) {
     var d = e.data || {};
-    if (typeof d.est !== 'string' || d.est.indexOf('push-') !== 0) return;
+    if (typeof d.est !== 'string' || (d.est.indexOf('push-') !== 0 && d.est !== 'logos')) return;
     try { if (!/\.googleusercontent\.com$/.test(new URL(e.origin).hostname)) return; } catch (x) { return; }
+    // Logos de los clientes para el aviso de la agenda (los usa agenda-aviso.js con la app cerrada).
+    if (d.est === 'logos') { if (d.logos && window.caches) caches.open('estrategia-logos').then(function (c) { return c.put('/__logos.json', new Response(JSON.stringify({ logos: d.logos }), { headers: { 'Content-Type': 'application/json' } })); }).catch(function () {}); return; }
     app = e.source; origenApp = e.origin;
     if (d.est === 'push-pedir' || d.est === 'push-activar') responder(d.est === 'push-activar').then(avisarApp);
     if (d.est === 'push-probar' && soporta && Notification.permission === 'granted') navigator.serviceWorker.ready.then(function (reg) {
@@ -69,6 +71,6 @@
   });
   // Tocar un aviso con la app ya abierta: el service worker nos dice a qué pantalla ir.
   if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) {
-    var d = e.data || {}; if (d.est === 'push-ir') avisarApp(d);
+    var d = e.data || {}; if (d.est === 'push-ir' || d.est === 'push-llego') avisarApp(d);
   });
 })();
