@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="robots" content="noindex">
+<title>App Fasty</title>
+<link rel="icon" href="icono.png">
+<link rel="apple-touch-icon" href="icono.png">
+<link rel="preconnect" href="https://script.google.com">
+<style>
+  html,body{margin:0;height:100%;background:#FFFAF3;overflow:hidden}
+  #app{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}
+  #sinred{display:none;position:fixed;inset:0;background:#FFFAF3;padding:35vh 24px 0;text-align:center;font:600 16px/1.4 system-ui,sans-serif;color:#2A2E31}
+  #sinred button{margin-top:14px;min-height:48px;padding:0 24px;border:0;border-radius:12px;background:#C2410C;color:#fff;font:700 16px system-ui,sans-serif}
+</style>
+</head>
+<body>
+<!-- App Fasty (Apps Script) mostrada adentro de esta página, así no aparece la franja de Google. No depende de la app de Estrategia. -->
+<iframe id="app" title="App Fasty" allow="fullscreen; clipboard-write" referrerpolicy="no-referrer"></iframe>
+<div id="sinred">No hay conexión a internet.<br><button onclick="cargar()">Reintentar</button></div>
+<script>
+  var APP_URL = 'https://script.google.com/macros/s/AKfycbxebs0sZ0SNLW_xJKRe_CvrcmT_XX47VfhjHnP6BBIVGGNVh7Jm774lyAec41ThH-bYFA/exec';
+  var q = new URLSearchParams(location.search), pase = q.get('pase'), tele = q.get('tele');
+  // El pase de entrada sirve una sola vez: se saca de la dirección. La llave de la tele queda, para que la tele pueda recargar sola.
+  if (pase) history.replaceState(null, '', location.pathname);
+  function cargar() {
+    var s = document.getElementById('sinred');
+    if (!navigator.onLine) { s.style.display = 'block'; return; }
+    s.style.display = 'none';
+    document.getElementById('app').src = APP_URL + (pase ? '?pase=' + encodeURIComponent(pase) : tele ? '?tele=' + encodeURIComponent(tele) : '');
+    pase = null;
+  }
+  addEventListener('online', function () { if (document.getElementById('sinred').style.display === 'block') cargar(); });
+  cargar();
+</script>
+</body>
+</html>
