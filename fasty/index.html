@@ -12,12 +12,14 @@
 <style>
   html,body{margin:0;height:100%;background:#FFFAF3;overflow:hidden}
   #app{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}
+  #car{position:fixed;inset:0;padding-top:42vh;text-align:center;font:600 16px/1.4 system-ui,sans-serif;color:#5F676C}
   #sinred{display:none;position:fixed;inset:0;background:#FFFAF3;padding:35vh 24px 0;text-align:center;font:600 16px/1.4 system-ui,sans-serif;color:#2A2E31}
   #sinred button{margin-top:14px;min-height:48px;padding:0 24px;border:0;border-radius:12px;background:#C2410C;color:#fff;font:700 16px system-ui,sans-serif}
 </style>
 </head>
 <body>
 <!-- App Fasty (Apps Script) mostrada adentro de esta página, así no aparece la franja de Google. No depende de la app de Estrategia. -->
+<div id="car">Abriendo App Fasty…</div>
 <iframe id="app" title="App Fasty" allow="fullscreen; clipboard-write" referrerpolicy="no-referrer"></iframe>
 <div id="sinred">No hay conexión a internet.<br><button onclick="cargar()">Reintentar</button></div>
 <script>
